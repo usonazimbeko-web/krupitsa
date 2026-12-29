@@ -3,7 +3,7 @@
 Приложение для микрообучения на Flutter: уроки по 2–3 минуты, вопросы сразу после теории и повторение карточек в нужный день. Один код работает на Android и в браузере.
 
 - Сайт: https://usonazimbeko-web.github.io/krupitsa/
-- APK для Android: [страница Releases](https://github.com/usonazimbeko-web/krupitsa/releases/latest)
+- APK для Android: [скачать krupitsa.apk](https://usonazimbeko-web.github.io/krupitsa/krupitsa.apk)
 
 ![Главный экран, курсы, урок и повторение](docs/screens.png)
 
@@ -43,6 +43,6 @@ flutter build web --release  # сайт
 
 Чтобы добавить урок, допишите `Lesson` в `lib/data/courses.dart`.
 
-Сборка в GitHub Actions проверяет код, собирает APK и обновляет сайт. Тег вида `v1.0.0` публикует APK в Releases. APK подписан отладочным ключом: для показа и установки вручную этого достаточно, для Google Play нужен свой ключ в `android/key.properties`.
+Сборка в GitHub Actions проверяет код, собирает APK и обновляет сайт вместе с файлом APK. APK подписан отладочным ключом: для показа и установки вручную этого достаточно, для Google Play нужен свой ключ в `android/key.properties`.
 
 Шрифт Onest распространяется по лицензии SIL OFL 1.1.
