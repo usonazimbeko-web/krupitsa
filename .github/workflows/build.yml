@@ -99,8 +99,12 @@ jobs:
         with:
           name: krupitsa-apk
           path: build/web
+      # Имя с номером попытки, чтобы публикацию можно было перезапустить.
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: build/web
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
