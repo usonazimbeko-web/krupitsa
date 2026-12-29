@@ -44,6 +44,39 @@ jobs:
           name: krupitsa-apk
           path: krupitsa.apk
 
+  # Ставит APK на эмулятор и проверяет, что приложение запускается и не падает.
+  smoke:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: krupitsa-apk
+      - name: Проверить подпись и описание APK
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose krupitsa.apk | head -5
+          "$tools/aapt" dump badging krupitsa.apk | grep -E "^package|dkVersion|application-label:|native-code"
+      - name: Включить KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install krupitsa.apk
+            adb logcat -c
+            adb shell am start -W -n app.krupitsa.krupitsa/.MainActivity
+            sleep 20
+            adb shell pidof app.krupitsa.krupitsa
+            adb shell dumpsys activity activities | grep -m1 -E "ResumedActivity.*krupitsa"
+            if adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|E flutter"; then exit 1; fi
+
   web:
     if: github.ref == 'refs/heads/main'
     needs: [test, android]
